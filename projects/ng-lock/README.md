@@ -17,7 +17,7 @@ After building your library with `ng build ng-lock`, go to the dist folder `cd d
 
 ## Running unit tests
 
-Run `ng test ng-lock` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `ng test ng-lock` to execute the unit tests via [Vitest](https://vitest.dev).
 
 ## Further help
 

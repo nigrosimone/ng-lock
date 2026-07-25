@@ -1,0 +1,7 @@
+# Revisions to skip in `git blame` because they only reformat code.
+#
+# Enable locally with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# chore: modernise the ESLint flat config and add Prettier
+cd0a1d51dc77365f05c330ceb47cdecaa9f5f6df

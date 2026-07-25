@@ -10,11 +10,11 @@
 <button (click)="httpContext($event)">HttpContext</button>
 <button (click)="observableChanges($event)">observableChanges</button>
 <button (click)="asyncMethod($event)">asyncMethod</button>
-<button (click)="promiseMethod($event)">promiseMethod
-    {{(promiseMethod$ | async)}},{{ sigPromiseMethod() }}
+<button (click)="promiseMethod($event)">
+  promiseMethod {{ promiseMethod$ | async }},{{ sigPromiseMethod() }}
 </button>
-<button (click)="subscriptionCompleted($event)">subscriptionCompleted </button>
+<button (click)="subscriptionCompleted($event)">subscriptionCompleted</button>
 <button (click)="onNoUnlock($event)">onNoUnlock</button>
 <button (click)="onNgUnlockAll()">ngUnlockAll</button>
 
-<input type="text" [ngLock]="onNoUnlock" value="test" >
+<input type="text" [ngLock]="onNoUnlock" value="test" />

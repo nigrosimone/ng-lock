@@ -13,6 +13,6 @@ import { NgLockDirective } from './ng-lock.directive';
       useClass: NgLockInterceptorService,
       multi: true,
     },
-  ]
+  ],
 })
-export class NgLockModule { }
+export class NgLockModule {}

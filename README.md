@@ -1,4 +1,4 @@
-# NgLock [![Build Status](https://travis-ci.com/nigrosimone/ng-lock.svg?branch=main)](https://travis-ci.com/nigrosimone/ng-lock) [![Coverage Status](https://coveralls.io/repos/github/nigrosimone/ng-lock/badge.svg?branch=main)](https://coveralls.io/github/nigrosimone/ng-lock?branch=main) [![NPM version](https://img.shields.io/npm/v/ng-lock.svg)](https://www.npmjs.com/package/ng-lock)
+# NgLock [![Build Status](https://github.com/nigrosimone/ng-lock/actions/workflows/node.js.yml/badge.svg?branch=main)](https://github.com/nigrosimone/ng-lock/actions/workflows/node.js.yml) [![NPM version](https://img.shields.io/npm/v/ng-lock.svg)](https://www.npmjs.com/package/ng-lock)
 
 Angular decorator for lock a function and user interface while a task running.
 
@@ -11,7 +11,7 @@ Ever faced the issue where users click a button multiple times, causing chaos in
 2. *User Interface Locking*: Disables UI elements to signal an ongoing process, enhancing user experience;
 3. *Easy Integration*: Simple decorators to lock and unlock functions, reducing boilerplate code.
 
-See the [stackblitz demo](https://stackblitz.com/edit/demo-ng-lock?file=src%2Fapp%2Fapp.component.ts).
+See the [stackblitz demo](https://stackblitz.com/github/nigrosimone/ng-lock/tree/main/examples/stackblitz), or its [sources](examples/stackblitz).
 
 ## Get Started
 
