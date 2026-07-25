@@ -7,7 +7,12 @@ export const NG_IS_LOCK_CALLBACK = 'ngIsLockCallback';
 export const NG_LOCK_SIGNAL = 'ngLockSignal';
 export const NG_LOCK_SUBJECT = 'ngLockSubject';
 export const NG_LOCK_OPTION = 'ngLockOption';
-export type NG_CALLBACKS = typeof NG_UNLOCK_CALLBACK | typeof NG_IS_LOCK_CALLBACK | typeof NG_LOCK_SIGNAL | typeof NG_LOCK_SUBJECT | typeof NG_LOCK_OPTION;
+export type NG_CALLBACKS =
+  | typeof NG_UNLOCK_CALLBACK
+  | typeof NG_IS_LOCK_CALLBACK
+  | typeof NG_LOCK_SIGNAL
+  | typeof NG_LOCK_SUBJECT
+  | typeof NG_LOCK_OPTION;
 export const NG_LOCK_LOCKED_CLASS = 'ng-lock-locked';
 
 /**
@@ -15,14 +20,14 @@ export const NG_LOCK_LOCKED_CLASS = 'ng-lock-locked';
  * @see NgLockOption
  */
 export interface NgLockAllOption {
-    maxCall: number,
-    unlockTimeout: number | null;
-    lockElementFunction: NgLockElementFinder;
-    lockClass: string;
-    returnLastResultWhenLocked: boolean;
-    unlockOnPromiseResolve: boolean;
-    unlockOnObservableChanges: boolean;
-    debug: boolean;
+  maxCall: number;
+  unlockTimeout: number | null;
+  lockElementFunction: NgLockElementFinder;
+  lockClass: string;
+  returnLastResultWhenLocked: boolean;
+  unlockOnPromiseResolve: boolean;
+  unlockOnObservableChanges: boolean;
+  debug: boolean;
 }
 
 /**
@@ -37,4 +42,4 @@ export interface NgLockAllOption {
  *  - debug: if true, the decorator log into the console some info
  * @see NgLockDefaultOption for the default value
  */
-export type NgLockOption = Partial<NgLockAllOption>
+export type NgLockOption = Partial<NgLockAllOption>;
