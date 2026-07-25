@@ -1,18 +1,15 @@
-import { enableProdMode, importProvidersFrom } from '@angular/core';
-import { environment } from './environments/environment';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { provideNgLock } from 'projects/ng-lock/src/public-api';
+import { provideNgLock } from 'ng-lock';
+import { AppComponent } from './app/app.component';
 
-if (environment.production) {
-  enableProdMode();
-}
-
-
-bootstrapApplication(AppComponent, {
+void bootstrapApplication(AppComponent, {
   providers: [
+    provideZonelessChangeDetection(),
     provideNgLock(),
-    provideHttpClient(withInterceptorsFromDi())
-  ]
+    // provideNgLock() registers the interceptor through HTTP_INTERCEPTORS, so the
+    // HttpClient has to be told to pick up the DI-registered interceptors
+    provideHttpClient(withInterceptorsFromDi()),
+  ],
 });

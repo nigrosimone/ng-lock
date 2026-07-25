@@ -25,20 +25,18 @@
           "defaultConfiguration": "production"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "projects/ng-lock/src/test.ts",
             "tsConfig": "projects/ng-lock/tsconfig.spec.json",
-            "karmaConfig": "projects/ng-lock/karma.conf.js"
+            "runner": "vitest",
+            "include": ["**/*.spec.ts"],
+            "coverageReporters": ["html", "lcovonly", "text-summary"]
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/ng-lock/**/*.ts",
-              "projects/ng-lock/**/*.html"
-            ]
+            "lintFilePatterns": ["projects/ng-lock/**/*.ts", "projects/ng-lock/**/*.html"]
           }
         }
       }
@@ -64,18 +62,10 @@
               "base": "dist/ng-lock-demo"
             },
             "index": "projects/ng-lock-demo/src/index.html",
-            "polyfills": [
-              "projects/ng-lock-demo/src/polyfills.ts"
-            ],
             "tsConfig": "projects/ng-lock-demo/tsconfig.app.json",
             "inlineStyleLanguage": "sass",
-            "assets": [
-              "projects/ng-lock-demo/src/favicon.ico",
-              "projects/ng-lock-demo/src/assets"
-            ],
-            "styles": [
-              "projects/ng-lock-demo/src/styles.sass"
-            ],
+            "assets": ["projects/ng-lock-demo/src/favicon.ico", "projects/ng-lock-demo/src/assets"],
+            "styles": ["projects/ng-lock-demo/src/styles.sass"],
             "scripts": [],
             "browser": "projects/ng-lock-demo/src/main.ts"
           },
@@ -93,12 +83,6 @@
                   "maximumError": "4kb"
                 }
               ],
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.prod.ts"
-                }
-              ],
               "outputHashing": "all"
             },
             "development": {
@@ -106,6 +90,11 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false
             }
           },
           "defaultConfiguration": "production"
@@ -125,43 +114,29 @@
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n",
           "options": {
-            "buildTarget": "ng-lock-demochio:build"
+            "buildTarget": "ng-lock-demo:build"
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "projects/ng-lock-demo/src/test.ts",
-            "polyfills": "projects/ng-lock-demo/src/polyfills.ts",
             "tsConfig": "projects/ng-lock-demo/tsconfig.spec.json",
-            "karmaConfig": "projects/ng-lock-demo/karma.conf.js",
-            "inlineStyleLanguage": "sass",
-            "assets": [
-              "projects/ng-lock-demo/src/favicon.ico",
-              "projects/ng-lock-demo/src/assets"
-            ],
-            "styles": [
-              "projects/ng-lock-demo/src/styles.sass"
-            ],
-            "scripts": []
+            "buildTarget": ":build:testing",
+            "runner": "vitest",
+            "coverageReporters": ["html", "lcovonly", "text-summary"]
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/ng-lock-demo/**/*.ts",
-              "projects/ng-lock-demo/**/*.html"
-            ]
+            "lintFilePatterns": ["projects/ng-lock-demo/**/*.ts", "projects/ng-lock-demo/**/*.html"]
           }
         }
       }
     }
   },
   "cli": {
-    "schematicCollections": [
-      "@angular-eslint/schematics"
-    ]
+    "schematicCollections": ["@angular-eslint/schematics"]
   },
   "schematics": {
     "@schematics/angular:component": {
