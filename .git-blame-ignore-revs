@@ -2,5 +2,6 @@
 #
 # Enable locally with:
 #   git config blame.ignoreRevsFile .git-blame-ignore-revs
-#
-# Add the full SHA of the Prettier sweep commit below once it is committed.
+
+# chore: modernise the ESLint flat config and add Prettier
+cd0a1d51dc77365f05c330ceb47cdecaa9f5f6df
