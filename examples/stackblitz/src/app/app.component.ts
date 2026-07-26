@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  isDevMode,
-  Signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, isDevMode, Signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { delay, Observable, of } from 'rxjs';
 import {
@@ -18,8 +12,7 @@ import {
 } from 'ng-lock';
 import { AsyncPipe } from '@angular/common';
 
-const sleep = (time: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, time));
+const sleep = (time: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, time));
 
 const WAIT_TIME = 1500;
 
@@ -30,26 +23,26 @@ const WAIT_TIME = 1500;
     <h2>Examples</h2>
     <p>Sometime there is a need to lock the user interface while a task is running.</p>
     <hr />
-    Disable the button on click and enable when <b>ngUnlock</b> is called<br>
+    Disable the button on click and enable when <b>ngUnlock</b> is called<br />
     <button (click)="onClick($event)">Click me</button>
     <hr />
-    Disable the button on click and enable when <b>HTTP</b> request is completed<br>
+    Disable the button on click and enable when <b>HTTP</b> request is completed<br />
     <button (click)="onHttpRequest($event)">Click me</button>
     <hr />
-    Disable the button on click and enable when <b>Observable</b> changes<br>
+    Disable the button on click and enable when <b>Observable</b> changes<br />
     <button (click)="onObservable($event)">Click me</button>
     <hr />
-    Disable the button on click and enable when <b>Promise</b> is resolved<br>
-    <button (click)="onAsync($event)">Click me</button><br>
+    Disable the button on click and enable when <b>Promise</b> is resolved<br />
+    <button (click)="onAsync($event)">Click me</button><br />
     <em>Signal: {{ sigAsyncMethod() }}, Observable: {{ asyncMethod$ | async }}</em>
     <hr />
-    Disable the button on click and enable when <b>Subscription</b> changes<br>
+    Disable the button on click and enable when <b>Subscription</b> changes<br />
     <button (click)="onSubscription($event)">Click me</button>
     <hr />
-    Disable the button on click and enable when <b>unlockTimeout</b> expire<br>
-    <button (click)="onTimeout($event)">Click me</button><br>
-    This input also depends on the lock state, see <b>ngLock</b> directive <br>
-    <input type="text" [ngLock]="onTimeout" value="test">
+    Disable the button on click and enable when <b>unlockTimeout</b> expire<br />
+    <button (click)="onTimeout($event)">Click me</button><br />
+    This input also depends on the lock state, see <b>ngLock</b> directive <br />
+    <input type="text" [ngLock]="onTimeout" value="test" />
     <hr />
   `,
   styles: [
@@ -69,9 +62,7 @@ export class AppComponent {
   // you can get a Signal and/or an Observable of a given method,
   // the status: when true is locked; when false is unlocked.
   public readonly sigAsyncMethod: Signal<boolean> = ngLockSignal(this.onAsync);
-  public readonly asyncMethod$: Observable<boolean> = ngLockObservable(
-    this.onAsync
-  );
+  public readonly asyncMethod$: Observable<boolean> = ngLockObservable(this.onAsync);
 
   /**
    * @ngLock() apply "ng-lock-locked" class on first call and remove it on `ngUnlock(this.onClick)`
