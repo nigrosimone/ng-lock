@@ -72,3 +72,24 @@ npm run release:notes -- --version 23.0.1
 `publish.bat` still performs the same steps from a local machine (npm login, patch bump, build,
 publish) for the cases where the workflow cannot be used. It does not generate any changelog or
 GitHub release.
+
+## Minimum supported Angular
+
+The workspace builds with the latest Angular, but the package declares older minimums in the peer
+dependencies of `projects/ng-lock/package.json` (`@angular/core`, `@angular/common`, `rxjs`).
+`npm run check:min-angular` (after `npm run build ng-lock`) packs `dist/ng-lock` and installs it,
+with exactly those minimums, in a temporary folder. For `rxjs` it uses the lowest version that the
+minimum Angular accepts, if this is newer. Then it checks:
+
+- **runtime**: the Angular linker of that version links the bundle, esbuild bundles it against its
+  `@angular/core`, `@angular/common` and `rxjs`, and Node loads it;
+- **types**: `ngc` of that version, under `strictTemplates` and without `skipLibCheck`, compiles
+  [`min-angular/app.ts`](scripts/min-angular/app.ts) cleanly, and reports on
+  [`min-angular/type-errors.ts`](scripts/min-angular/type-errors.ts) exactly the errors marked
+  there, which proves that the type checking still sees the types of the directive and the
+  decorator.
+
+It runs in CI and in the release workflow, before publishing, so code that uses a newer API (a
+signal `input()`, a function or a type that only newer Angular exports, and so on) stops the
+release instead of breaking consumers on older Angular. A new public API goes into both fixtures.
+To drop an old Angular, raise that peer dependency in a new major.
