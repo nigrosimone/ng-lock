@@ -6,7 +6,7 @@
  * so such an API breaks every consumer on an older Angular, not only the ones that use it.
  *
  * The minimums are read from the peer dependencies of the library (`>=16.0.0` for `@angular/core`
- * and `@angular/common`, `>=7.0.0` for `rxjs`, raised to the lowest version that Angular itself
+ * and `@angular/common`, `>=7.4.0` for `rxjs`, raised to the lowest version that Angular itself
  * accepts), and exactly those versions are installed in a temporary folder, together with the
  * library packed out of `dist/` with `npm pack`, as a consumer would get it. Then:
  *   1. runtime, for each bundle:
