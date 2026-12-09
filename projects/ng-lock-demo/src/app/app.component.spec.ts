@@ -48,4 +48,33 @@ describe('AppComponent', () => {
     component.onNgUnlockAll();
     expect(ngIsLock(component.onNoUnlock)).toBe(false);
   });
+
+  it('adds a spinner while locked with the custom strategy', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const button = document.createElement('button');
+
+    const done = component.spinner({ currentTarget: button } as never);
+    expect(button.querySelector('.spinner')).not.toBeNull();
+    expect(button.hasAttribute('disabled')).toBe(true);
+
+    await done;
+    expect(button.querySelector('.spinner')).toBeNull();
+    expect(button.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('keeps the button focusable with the aria-disabled strategy', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const button = document.createElement('button');
+
+    const done = component.ariaDisabled({ currentTarget: button } as never);
+    expect(button.hasAttribute('disabled')).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+
+    await done;
+    expect(button.hasAttribute('aria-disabled')).toBe(false);
+  });
 });

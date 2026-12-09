@@ -37,6 +37,21 @@ bootstrapApplication(AppComponent, {
 });
 ```
 
+If your app registers interceptors with `withInterceptors()`, use the functional `ngLockInterceptor` instead of `provideNgLock()` + `withInterceptorsFromDi()`:
+
+```ts
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { ngLockInterceptor } from 'ng-lock';
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideHttpClient(withInterceptors([ngLockInterceptor]))
+  ]
+});
+```
+
+`provideNgLock()` also accepts application-wide defaults for every `@ngLock()`, see [Application-wide options](#application-wide-options).
+
 *Step 3*: Decorate a function with `@ngLock()` decorator, eg.:
 
 ```ts
@@ -201,6 +216,7 @@ export class AppComponent {
     returnLastResultWhenLocked: false,
     unlockOnPromiseResolve: true,
     unlockOnObservableChanges: true,
+    lockStrategy: ngLockStrategyDisabled,
     debug: false
   })
   onClick(event: MouseEvent){
@@ -225,8 +241,55 @@ The options are:
 | *lockElementFunction*        | function for find the HTML element for apply the *lockClass*                                   | `ngLockElementByTargetEventArgument()` |
 | *returnLastResultWhenLocked* | if `true`, when the method is locked the last result is returned, otherwise return `undefined` | `false`                                |
 | *unlockOnPromiseResolve*     | if `true`, when a locked method return a Promise, the method is automatically unlock when the Promise is resolved| `true`                                |
-| *unlockOnObservableChanges*  | if `true`, when a locked method return a subscription, the method is automatically unlock when the observable changes| `true` 
+| *unlockOnObservableChanges*  | if `true`, when a locked method return a subscription, the method is automatically unlock when the observable changes| `true` |
+| *lockStrategy*               | how the HTML element is locked and unlocked (class and attributes), see [Lock strategies](#lock-strategies) | `ngLockStrategyDisabled` |
 | *debug*                      | if `true`, the decorator log into the console some info                                        | `false`                                |
+
+### Application-wide options
+
+Pass options to `provideNgLock()` to change the defaults of every `@ngLock()` in the app. The options of a decorator win over them, and the library defaults fill in the rest. A safety `unlockTimeout`, for example, makes sure that no method stays locked forever:
+
+```ts
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideNgLock({ unlockTimeout: 10000, lockClass: 'is-busy' }),
+    provideHttpClient(withInterceptorsFromDi())
+  ]
+});
+```
+
+The options of a decorated method are resolved on its first call, so defaults set at bootstrap apply even though the decorator runs when the class is defined.
+
+### Lock strategies
+
+The *lockStrategy* decides what is done to the element found by *lockElementFunction* (and to the elements bound with the [ngLock directive](#nglock-directive)):
+
+| Strategy                      | On lock                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| `ngLockStrategyDisabled`      | adds *lockClass*, sets `disabled`, `aria-disabled="true"`, `aria-busy="true"` _(default)_ |
+| `ngLockStrategyAriaDisabled`  | adds *lockClass*, sets `aria-disabled="true"`, `aria-busy="true"`: no native `disabled`, so the element keeps its focus |
+
+On unlock both take away what they added. With `ngLockStrategyAriaDisabled` the method is still locked, so further clicks are swallowed; style the *lockClass* to show the state.
+
+Write your own strategy to show a spinner, change the label and so on:
+
+```ts
+import { NgLockStrategy, ngLockStrategyDisabled } from 'ng-lock';
+
+const withSpinner: NgLockStrategy = {
+  lock: (element, options) => {
+    ngLockStrategyDisabled.lock(element, options);
+    element.insertAdjacentHTML('beforeend', '<span class="spinner" aria-hidden="true"></span>');
+  },
+  unlock: (element, options) => {
+    ngLockStrategyDisabled.unlock(element, options);
+    element.querySelector('.spinner')?.remove();
+  },
+};
+
+@ngLock({ lockStrategy: withSpinner })
+onSave(event: MouseEvent) { /* ... */ }
+```
 
 ### Available lockElementFunction
 
@@ -489,6 +552,8 @@ onClick(event: MouseEvent) {
   }).subscribe();
 }
 ```
+
+A method can send more than one request with the same context, in parallel (eg. `forkJoin`) or chained (eg. `switchMap`): the interceptor counts the requests in flight and unlocks the method when the last one completes, errors or is cancelled.
 
 ### ngLock directive
 

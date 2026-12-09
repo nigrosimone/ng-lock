@@ -11,6 +11,7 @@ import {
   NgLockOption,
 } from './ng-lock-types';
 import type { Observable, Subscriber } from 'rxjs';
+import { ngLockStrategyDisabled } from './ng-lock-strategy';
 
 /**
  * Unlock a locked function by ngLock() decorator
@@ -133,7 +134,7 @@ export function ngCallbacks(method: NgLockFunction, callback: NG_CALLBACKS): NgL
 }
 
 /**
- * Add class and attribute on HTML element
+ * Lock the HTML element with the configured `lockStrategy` (default: `ngLockStrategyDisabled`)
  * @param {Element} elementToLock
  * @param {NgLockOption} options
  */
@@ -141,13 +142,11 @@ export const ngLockHtmlElement = (elementToLock: Element | null, options: NgLock
   if (!elementToLock) {
     return;
   }
-  if (options?.lockClass) elementToLock.classList.add(options.lockClass);
-  elementToLock.setAttribute('disabled', 'disabled');
-  elementToLock.setAttribute('aria-disabled', 'true');
+  (options?.lockStrategy ?? ngLockStrategyDisabled).lock(elementToLock, options);
 };
 
 /**
- * Remove class and attribute from HTML element
+ * Unlock the HTML element with the configured `lockStrategy` (default: `ngLockStrategyDisabled`)
  * @param {Element} elementToLock
  * @param {NgLockOption} options
  */
@@ -155,9 +154,7 @@ export const ngUnLockHtmlElement = (elementToLock: Element | null, options: NgLo
   if (!elementToLock) {
     return;
   }
-  if (options?.lockClass) elementToLock.classList.remove(options.lockClass);
-  elementToLock.removeAttribute('disabled');
-  elementToLock.removeAttribute('aria-disabled');
+  (options?.lockStrategy ?? ngLockStrategyDisabled).unlock(elementToLock, options);
 };
 
 /**

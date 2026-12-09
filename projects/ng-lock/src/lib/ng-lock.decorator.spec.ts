@@ -6,6 +6,9 @@ import { ngLock, NgLockDefaultOption } from './ng-lock.decorator';
 import { NgLockModule } from './ng-lock.module';
 import { NG_LOCK_LOCKED_CLASS, NgLockFunction, NgLockOption } from './ng-lock-types';
 import { ngIsLock, ngLockOption, ngUnlock } from './ng-lock-utils';
+import { provideNgLock } from './ng-lock-provider';
+import { setNgLockGlobalOption } from './ng-lock-global-option';
+import { ngLockStrategyAriaDisabled } from './ng-lock-strategy';
 import {
   ngLockElementByComponentProperty,
   ngLockElementByQuerySelector,
@@ -95,6 +98,58 @@ describe('ngLock decorator', () => {
     it('does not let one decorated method mutate the shared defaults', () => {
       decorate(() => undefined, { maxCall: 99, lockElementFunction: null as never });
       expect(NgLockDefaultOption.maxCall).toBe(1);
+    });
+  });
+
+  describe('application-wide options (provideNgLock)', () => {
+    afterEach(() => setNgLockGlobalOption({}));
+
+    it('applies the options given to provideNgLock() under the decorator options', () => {
+      const method = decorate(() => undefined, { maxCall: 2, lockElementFunction: null as never });
+      // set after the decorator ran, as at bootstrap: the options are read on first use
+      provideNgLock({ unlockTimeout: 5000, lockClass: 'app-busy', maxCall: 9 });
+
+      expect(ngLockOption(method).unlockTimeout).toBe(5000);
+      expect(ngLockOption(method).lockClass).toBe('app-busy');
+      // the decorator wins
+      expect(ngLockOption(method).maxCall).toBe(2);
+      // the rest falls back to the library default
+      expect(ngLockOption(method).debug).toBe(false);
+    });
+
+    it('unlocks by the application-wide unlockTimeout', async () => {
+      provideNgLock({ unlockTimeout: 20 });
+      const method = decorate(() => undefined, { lockElementFunction: null as never });
+
+      method();
+      expect(ngIsLock(method)).toBe(true);
+      await sleep(40);
+      expect(ngIsLock(method)).toBe(false);
+    });
+
+    it('keeps the defaults when provideNgLock() is called without options', () => {
+      provideNgLock({ lockClass: 'app-busy' });
+      provideNgLock();
+      const method = decorate(() => undefined, { lockElementFunction: null as never });
+      expect(ngLockOption(method).lockClass).toBe('app-busy');
+    });
+  });
+
+  describe('lockStrategy', () => {
+    it('locks the element with the given strategy', () => {
+      const method = decorate(() => undefined, { lockStrategy: ngLockStrategyAriaDisabled });
+      const button = document.createElement('button');
+
+      method(button);
+      expect(button.hasAttribute('disabled')).toBe(false);
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      expect(button.getAttribute('aria-busy')).toBe('true');
+      expect(button.classList.contains(NG_LOCK_LOCKED_CLASS)).toBe(true);
+
+      ngUnlock(method);
+      expect(button.hasAttribute('aria-disabled')).toBe(false);
+      expect(button.hasAttribute('aria-busy')).toBe(false);
+      expect(button.classList.contains(NG_LOCK_LOCKED_CLASS)).toBe(false);
     });
   });
 

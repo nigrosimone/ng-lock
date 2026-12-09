@@ -14,6 +14,10 @@
   promiseMethod {{ promiseMethod$ | async }},{{ sigPromiseMethod() }}
 </button>
 <button (click)="subscriptionCompleted($event)">subscriptionCompleted</button>
+<button (click)="httpParallel($event)">httpParallel</button>
+<button (click)="httpChained($event)">httpChained</button>
+<button (click)="ariaDisabled($event)">ariaDisabled</button>
+<button (click)="spinner($event)">spinner</button>
 <button (click)="onNoUnlock($event)">onNoUnlock</button>
 <button (click)="onNgUnlockAll()">ngUnlockAll</button>
 
