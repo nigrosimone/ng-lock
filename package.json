@@ -1,6 +1,6 @@
 {
   "name": "ng-lock",
-  "version": "22.0.0",
+  "version": "22.1.0",
   "description": "Angular decorator for lock a function and user interface while a task running.",
   "repository": {
     "type": "git",

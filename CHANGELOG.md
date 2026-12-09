@@ -1,5 +1,39 @@
 # Changelog
 
+## [22.1.0](https://github.com/nigrosimone/ng-lock/compare/v22.0.0...v22.1.0) (2026-12-09)
+
+### 🚀 Features
+
+- count HTTP requests per lock, functional interceptor, lock strategies, app-wide options ([8a67c41](https://github.com/nigrosimone/ng-lock/commit/8a67c418c99351bd7f0e27a30e6f5d16fd60bb50))
+
+### 🐛 Bug Fixes
+
+- raise the rxjs peer dependency to 7.4.0 ([5cdfde2](https://github.com/nigrosimone/ng-lock/commit/5cdfde2e3b044db2c4984cd129d4f7d144f28fdd))
+
+### 📝 Documentation
+
+- show the new features in the demo app and the StackBlitz example ([881afc0](https://github.com/nigrosimone/ng-lock/commit/881afc05b0c7a704688ad9dc858a4ad1cfd217b0))
+
+### ✅ Tests
+
+- drop an unnecessary type assertion ([5ddd72b](https://github.com/nigrosimone/ng-lock/commit/5ddd72b653ce8909e49e9cb0139e75d1a29f453b))
+
+### 🤖 CI
+
+- check the built package against the minimum supported Angular ([0506bd1](https://github.com/nigrosimone/ng-lock/commit/0506bd18f8fd5057dd0d0e87e3a098dc8c0fa7a4))
+
+### 💄 Style
+
+- run prettier over the stackblitz example ([2fa9101](https://github.com/nigrosimone/ng-lock/commit/2fa9101486578fc72a2f02eb5607ec37f04936f1))
+
+### 🧹 Chores
+
+- take lint-staged 17 ([9d9f2cb](https://github.com/nigrosimone/ng-lock/commit/9d9f2cb8e26ad809a39cc9157ef9b0713b9634b4))
+- format and lint on commit and push, with husky ([7af5601](https://github.com/nigrosimone/ng-lock/commit/7af5601df356f475a74c4578960d5bc46f252191))
+- better example ([976e592](https://github.com/nigrosimone/ng-lock/commit/976e5924ade6aa1244ca896953d6c98813bf150d))
+
+**Full Changelog**: https://github.com/nigrosimone/ng-lock/compare/v22.0.0...v22.1.0
+
 ## 22.0.0 (2026-07-26)
 
 ### 🚀 Features
