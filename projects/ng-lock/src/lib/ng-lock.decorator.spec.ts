@@ -140,7 +140,7 @@ describe('ngLock decorator', () => {
       const method = decorate(() => undefined, { lockStrategy: ngLockStrategyAriaDisabled });
       const button = document.createElement('button');
 
-      method(button as never);
+      method(button);
       expect(button.hasAttribute('disabled')).toBe(false);
       expect(button.getAttribute('aria-disabled')).toBe('true');
       expect(button.getAttribute('aria-busy')).toBe('true');
