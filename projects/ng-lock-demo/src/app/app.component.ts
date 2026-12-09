@@ -12,10 +12,26 @@ import {
   ngLockObservable,
   ngUnlockAll,
   NgLockModule,
+  NgLockStrategy,
+  ngLockStrategyAriaDisabled,
+  ngLockStrategyDisabled,
 } from 'ng-lock';
-import { delay, Observable } from 'rxjs';
+import { delay, forkJoin, Observable, switchMap } from 'rxjs';
 
 const sleep = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+const API = 'https://my-json-server.typicode.com/typicode/demo';
+
+/** Custom lock strategy: the default one, plus a spinner appended to the element. */
+const withSpinner: NgLockStrategy = {
+  lock: (element, options) => {
+    ngLockStrategyDisabled.lock(element, options);
+    element.insertAdjacentHTML('beforeend', '<span class="spinner" aria-hidden="true"></span>');
+  },
+  unlock: (element, options) => {
+    ngLockStrategyDisabled.unlock(element, options);
+    element.querySelector('.spinner')?.remove();
+  },
+};
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -168,7 +184,41 @@ export class AppComponent {
       .subscribe((response) => console.log(this.subscriptionCompleted.name, response));
   }
 
+  // unlocks when both requests are done, not when the first one is
   @ngLock({ debug: true })
+  httpParallel(_: MouseEvent) {
+    const context = withNgLockContext(this.httpParallel);
+    forkJoin([
+      this.http.get(`${API}/posts`, { context }),
+      this.http.get(`${API}/comments`, { context }),
+    ]).subscribe((response) => console.log(this.httpParallel.name, response));
+  }
+
+  // stays locked across the chained requests, until the last one ends
+  @ngLock({ debug: true })
+  httpChained(_: MouseEvent) {
+    const context = withNgLockContext(this.httpChained);
+    this.http
+      .get(`${API}/posts/1`, { context })
+      .pipe(switchMap(() => this.http.get(`${API}/comments`, { context })))
+      .subscribe((response) => console.log(this.httpChained.name, response));
+  }
+
+  // no native `disabled`: the button keeps the focus while locked
+  @ngLock({ lockStrategy: ngLockStrategyAriaDisabled, debug: true })
+  async ariaDisabled(_: MouseEvent) {
+    await sleep(1500);
+    console.log(this.ariaDisabled.name, 'done');
+  }
+
+  @ngLock({ lockStrategy: withSpinner, debug: true })
+  async spinner(_: MouseEvent) {
+    await sleep(1500);
+    console.log(this.spinner.name, 'done');
+  }
+
+  // opts out of the application-wide unlockTimeout set in main.ts
+  @ngLock({ unlockTimeout: null, debug: true })
   onNoUnlock(_: MouseEvent) {}
 
   onNgUnlockAll() {
