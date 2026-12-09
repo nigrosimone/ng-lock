@@ -1,6 +1,7 @@
 import { firstValueFrom, take, toArray } from 'rxjs';
 
 import { ngLock } from './ng-lock.decorator';
+import { ngLockStrategyAriaDisabled } from './ng-lock-strategy';
 import {
   NG_CALLBACKS,
   NG_IS_LOCK_CALLBACK,
@@ -174,11 +175,48 @@ describe('ngLockHtmlElement / ngUnLockHtmlElement', () => {
     expect(el.classList.contains(NG_LOCK_LOCKED_CLASS)).toBe(true);
     expect(el.getAttribute('disabled')).toBe('disabled');
     expect(el.getAttribute('aria-disabled')).toBe('true');
+    expect(el.getAttribute('aria-busy')).toBe('true');
 
     ngUnLockHtmlElement(el, { lockClass: NG_LOCK_LOCKED_CLASS });
     expect(el.classList.contains(NG_LOCK_LOCKED_CLASS)).toBe(false);
     expect(el.hasAttribute('disabled')).toBe(false);
     expect(el.hasAttribute('aria-disabled')).toBe(false);
+    expect(el.hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('leaves the native disabled attribute out with ngLockStrategyAriaDisabled', () => {
+    const el = document.createElement('button');
+    const options = { lockClass: NG_LOCK_LOCKED_CLASS, lockStrategy: ngLockStrategyAriaDisabled };
+
+    ngLockHtmlElement(el, options);
+    expect(el.classList.contains(NG_LOCK_LOCKED_CLASS)).toBe(true);
+    expect(el.hasAttribute('disabled')).toBe(false);
+    expect(el.getAttribute('aria-disabled')).toBe('true');
+    expect(el.getAttribute('aria-busy')).toBe('true');
+
+    ngUnLockHtmlElement(el, options);
+    expect(el.classList.contains(NG_LOCK_LOCKED_CLASS)).toBe(false);
+    expect(el.hasAttribute('aria-disabled')).toBe(false);
+    expect(el.hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('hands the element and the options to a custom strategy', () => {
+    const el = document.createElement('button');
+    const calls: string[] = [];
+    const options = {
+      lockClass: 'busy',
+      lockStrategy: {
+        lock: (element: Element, opt: { lockClass?: string }) =>
+          calls.push(`lock ${element.tagName} ${opt.lockClass}`),
+        unlock: (element: Element, opt: { lockClass?: string }) =>
+          calls.push(`unlock ${element.tagName} ${opt.lockClass}`),
+      },
+    };
+
+    ngLockHtmlElement(el, options);
+    ngUnLockHtmlElement(el, options);
+    expect(calls).toEqual(['lock BUTTON busy', 'unlock BUTTON busy']);
+    expect(el.attributes.length).toBe(0);
   });
 
   it('still sets the attributes when no lockClass is configured', () => {

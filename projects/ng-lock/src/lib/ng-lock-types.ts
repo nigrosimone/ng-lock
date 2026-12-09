@@ -16,6 +16,17 @@ export type NG_CALLBACKS =
 export const NG_LOCK_LOCKED_CLASS = 'ng-lock-locked';
 
 /**
+ * How an HTML element is locked and unlocked: what the decorator and the `ngLock`
+ * directive do to the element when the method locks and when it unlocks.
+ * @see ngLockStrategyDisabled the default
+ * @see ngLockStrategyAriaDisabled
+ */
+export interface NgLockStrategy {
+  lock: (element: Element, options: NgLockOption) => void;
+  unlock: (element: Element, options: NgLockOption) => void;
+}
+
+/**
  * All ngLock options
  * @see NgLockOption
  */
@@ -27,6 +38,7 @@ export interface NgLockAllOption {
   returnLastResultWhenLocked: boolean;
   unlockOnPromiseResolve: boolean;
   unlockOnObservableChanges: boolean;
+  lockStrategy: NgLockStrategy;
   debug: boolean;
 }
 
@@ -39,6 +51,7 @@ export interface NgLockAllOption {
  *  - returnLastResultWhenLocked: if true, when the method is locked the last result is returned, otherwise return undefined
  *  - unlockOnPromiseResolve: if true, when a locked method return a Promise, the method is automatically unlock when the Promise is resolved
  *  - unlockOnObservableChanges: if true, when a locked method return a subscription, the method is automatically unlock when the observable changes
+ *  - lockStrategy: how the element is locked and unlocked (class and attributes)
  *  - debug: if true, the decorator log into the console some info
  * @see NgLockDefaultOption for the default value
  */

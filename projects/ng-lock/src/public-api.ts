@@ -11,3 +11,4 @@ export * from './lib/ng-lock.directive';
 export * from './lib/ng-lock-utils';
 export * from './lib/ng-lock-element-finder';
 export * from './lib/ng-lock-provider';
+export * from './lib/ng-lock-strategy';

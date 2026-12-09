@@ -12,6 +12,8 @@ import {
 } from './ng-lock-types';
 import { isObserver, isPromise, ngLockHtmlElement, ngUnLockHtmlElement } from './ng-lock-utils';
 import { ngLockElementByTargetEventArgument } from './ng-lock-element-finder';
+import { ngLockStrategyDisabled } from './ng-lock-strategy';
+import { getNgLockGlobalOption } from './ng-lock-global-option';
 
 /**
  * ngLock default options
@@ -25,11 +27,16 @@ export const NgLockDefaultOption: NgLockAllOption = {
   returnLastResultWhenLocked: false,
   unlockOnPromiseResolve: true,
   unlockOnObservableChanges: true,
+  lockStrategy: ngLockStrategyDisabled,
   debug: false,
 } as const;
 
 /**
- * Lock the decorated function
+ * Lock the decorated function.
+ *
+ * The options are merged over the application-wide defaults given to `provideNgLock(options)`,
+ * which are merged over `NgLockDefaultOption`. They are read on the first call of the method
+ * (or the first `ngLockOption()`), so the defaults set while bootstrapping already apply.
  * @param {NgLockOption} options (optional) NgLockOption
  * @return {MethodDecorator} Return a MethodDecorator
  */
@@ -39,11 +46,14 @@ export function ngLock(options?: NgLockOption): MethodDecorator {
     key: string | symbol,
     descriptor: TypedPropertyDescriptor<T>,
   ): TypedPropertyDescriptor<T> | void {
-    let _options: NgLockAllOption;
-    if (!options) {
-      _options = { ...NgLockDefaultOption };
-    } else {
-      _options = { ...NgLockDefaultOption, ...options };
+    // resolved lazily: the decorator runs when the class is defined, before provideNgLock()
+    let resolvedOptions: NgLockAllOption | null = null;
+    const getOptions = (): NgLockAllOption =>
+      (resolvedOptions ??= { ...NgLockDefaultOption, ...getNgLockGlobalOption(), ...options });
+
+    // only the decorator's own `debug` is known this early
+    if (options?.debug) {
+      console.log(`NgLock: decorate method "${key.toString()}"`);
     }
 
     let callCounter = 0;
@@ -56,7 +66,7 @@ export function ngLock(options?: NgLockOption): MethodDecorator {
     const ngLockSubject = new BehaviorSubject(false);
 
     const ngLockLog = (...args: unknown[]): void => {
-      if (_options.debug) {
+      if (getOptions().debug) {
         console.log(...args);
       }
     };
@@ -71,7 +81,7 @@ export function ngLock(options?: NgLockOption): MethodDecorator {
 
       callCounter = 0;
 
-      ngUnLockHtmlElement(elementToLock, _options);
+      ngUnLockHtmlElement(elementToLock, getOptions());
 
       if (timeoutHandle) {
         clearTimeout(timeoutHandle);
@@ -81,15 +91,14 @@ export function ngLock(options?: NgLockOption): MethodDecorator {
       ngLockSubject.next(false);
     };
 
-    const ngIsLockCallback = (): boolean => callCounter >= _options?.maxCall;
-
-    ngLockLog(`NgLock: decorate method "${key.toString()}"`);
+    const ngIsLockCallback = (): boolean => callCounter >= getOptions().maxCall;
 
     descriptor.value = function (...args: unknown[]) {
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-expect-error
       // eslint-disable-next-line @typescript-eslint/no-this-alias
       const self = this;
+      const _options = getOptions();
 
       if (ngIsLockCallback()) {
         ngLockLog(`NgLock: method "${key.toString()}" locked`);
@@ -154,7 +163,7 @@ export function ngLock(options?: NgLockOption): MethodDecorator {
 
     Object.defineProperty(descriptor.value, 'ngLock', {
       value: {
-        [NG_LOCK_OPTION]: () => _options,
+        [NG_LOCK_OPTION]: getOptions,
         [NG_UNLOCK_CALLBACK]: ngUnlockCallback,
         [NG_IS_LOCK_CALLBACK]: ngIsLockCallback,
         [NG_LOCK_SIGNAL]: () => ngLockSignal.asReadonly(),
