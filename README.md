@@ -1,4 +1,9 @@
-# NgLock [![Build Status](https://github.com/nigrosimone/ng-lock/actions/workflows/node.js.yml/badge.svg?branch=main)](https://github.com/nigrosimone/ng-lock/actions/workflows/node.js.yml) [![NPM version](https://img.shields.io/npm/v/ng-lock.svg)](https://www.npmjs.com/package/ng-lock)
+# NgLock
+
+[![npm version](https://img.shields.io/npm/v/ng-lock)](https://www.npmjs.com/package/ng-lock)
+[![Tests](https://github.com/nigrosimone/ng-lock/actions/workflows/node.js.yml/badge.svg?branch=main)](https://github.com/nigrosimone/ng-lock/actions/workflows/node.js.yml)
+[![Angular](https://img.shields.io/npm/dependency-version/ng-lock/peer/@angular/core?label=Angular)](https://angular.dev)
+[![License](https://img.shields.io/npm/l/ng-lock)](./LICENSE)
 
 Angular decorator for lock a function and user interface while a task running.
 
