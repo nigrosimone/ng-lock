@@ -18,6 +18,19 @@ Ever faced the issue where users click a button multiple times, causing chaos in
 
 See the [stackblitz demo](https://stackblitz.com/github/nigrosimone/ng-lock/tree/main/examples/stackblitz), or its [sources](examples/stackblitz).
 
+## When to use it
+
+Use it when:
+
+- a click starts something async (an HTTP call, a promise, an observable) and a second click must not start it again
+- the button has to be disabled, or to have a CSS class, until the task ends
+
+Do not use it when:
+
+- you want to wait that the user stops typing: use `debounceTime` of RxJS
+- you want to share the response of the same GET between more components: use [`ng-http-caching`](https://www.npmjs.com/package/ng-http-caching)
+- it is the only protection of a payment or an order: the lock is only in this browser tab, the server has to check too
+
 ## Get Started
 
 *Step 1*: install `ng-lock`

@@ -1,7 +1,7 @@
 {
   "name": "ng-lock",
   "version": "22.1.0",
-  "description": "Angular decorator for lock a function and user interface while a task running.",
+  "description": "Prevent double clicks and double submits in Angular: a decorator locks the method and disables the button until the async task ends.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nigrosimone/ng-lock.git"
@@ -14,7 +14,11 @@
     "double-click",
     "concurrency",
     "http-interceptor",
-    "typescript"
+    "typescript",
+    "prevent-double-click",
+    "double-submit",
+    "disable-button",
+    "loading"
   ],
   "author": "Simone Nigro <nigro.simone@gmail.com>",
   "license": "MIT",
